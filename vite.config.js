@@ -1,11 +1,13 @@
 import { defineConfig } from 'vite';
 
-// GitHub Pages serves the site from a sub-path (username.github.io/repo-name/),
-// so we use a relative base rather than an absolute root path.
-// Change `base` to '/your-repo-name/' if you deploy under a project page,
-// or leave as './' if you build and drop the dist folder in manually.
+// GitHub Pages serves this project's site from a sub-path
+// (ronkiller18.github.io/media-toolkit/), so `base` must match that exact
+// path. A relative base ('./') can silently break if the URL is ever
+// resolved without a trailing slash — the browser then looks for assets
+// one directory too high and 404s on all of them. An absolute path here
+// is unambiguous regardless of that.
 export default defineConfig({
-  base: './',
+  base: '/media-toolkit/',
   // @ffmpeg/ffmpeg spins up a Web Worker internally (`new Worker(...)`).
   // Vite's dependency pre-bundler (esbuild) doesn't understand that
   // pattern inside a third-party package and can end up pointing at a
