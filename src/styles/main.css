@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2;
+  }
+  html {
+    scroll-behavior: smooth;
+    /* Chromium browsers (Chrome, Brave, Edge) render native form controls
+       — <select> option lists, scrollbars, checkboxes — using a LIGHT
+       palette by default, regardless of your page's own dark CSS, unless
+       you explicitly declare which color schemes the page supports.
+       Firefox infers this from page styles automatically; Chromium
+       doesn't, which is why dropdown options can render as white text on
+       a white background there specifically. */
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* Belt-and-suspenders fix for select dropdowns: the color-scheme hint
+     above should make browsers render the native <option> popup with a
+     dark palette automatically, but Brave's popup panel stays white
+     regardless of the hint while our text color stays light-on-dark,
+     which is unreadable. Rather than depend on scheme-detection working
+     the same way in every Chromium build, we pin explicit colors here so
+     it's readable everywhere no matter what a given browser decides to
+     do with color-scheme. Trade-off: the dropdown popup will look like a
+     plain light-mode control even in dark mode — a very common pattern
+     (native selects rarely fully match custom dark themes) and a fair
+     price for "never invisible."
+  */
+  select,
+  select option {
+    background-color: white !important;
+    color: #14161a !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Card used across all three module dashboards */
+  .card {
+    @apply bg-white dark:bg-surface-raised border border-surface-borderLight dark:border-surface-border rounded-card;
+  }
+
+  /* Sidebar nav item, colored by module when active via inline style / data attr */
+  .nav-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-ink-light dark:text-ink
+           hover:bg-surface-light dark:hover:bg-surface transition-colors cursor-pointer;
+  }
+  .nav-item[data-active='true'] {
+    @apply bg-surface-light dark:bg-surface;
+  }
+
+  .nav-dot {
+    @apply w-2.5 h-2.5 rounded-full shrink-0;
+  }
+
+  /* Drag-and-drop zone, reused by every module. Each instance sets
+     `--accent` inline (see Dropzone.js) so the same component visually
+     belongs to whichever module rendered it, without generating
+     dynamic Tailwind class names (which the production build can't
+     reliably detect — see theme-colors.js for the color source of truth). */
+  .dropzone {
+    @apply flex flex-col items-center justify-center gap-2 text-center
+           rounded-card p-10 transition-colors cursor-pointer text-ink-muted;
+    border: 2px dashed color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  .dropzone:hover,
+  .dropzone[data-drag-active='true'] {
+    border-color: var(--accent);
+    background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+  .dropzone .dz-icon {
+    color: var(--accent);
+  }
+
+  /* Small pill/chip button used for crop-mode toggles etc. Uses the same
+     --accent variable as the dropzone so it reads clearly against any
+     module's background instead of blending into it with a flat gray
+     border. */
+  .chip-button {
+    @apply px-3 py-1.5 text-sm rounded-md font-medium transition-colors cursor-pointer;
+    border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    color: var(--accent);
+    background-color: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+  .chip-button:hover {
+    background-color: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+  .chip-button[aria-pressed='true'] {
+    background-color: var(--accent);
+    color: white;
+  }
+}
